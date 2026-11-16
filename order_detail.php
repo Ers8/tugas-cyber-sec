@@ -18,34 +18,34 @@ if ($orderId <= 0) {
 $order = get_order_with_idor_protection($pdo, $orderId);
 
 if (!$order) {
-    // Cek apakah order ini sebenarnya ada di database tapi milik orang lain?
+    // Cek apakah order ini sebenarnya ada di database tapi milik user lain
     $checkExists = $pdo->prepare("SELECT id, user_id FROM orders WHERE id = ?");
     $checkExists->execute([$orderId]);
     $rawOrder = $checkExists->fetch();
 
     if ($rawOrder) {
-        // Terbukti upaya IDOR! User mencoba membuka order ID milik user lain!
+        // Terbukti upaya IDOR! User mencoba membuka order ID milik orang lain
         http_response_code(403);
-        $pageTitle = "403 Akses Ditolak (IDOR Protection)";
+        $pageTitle = "403 Akses Ditolak";
         require_once __DIR__ . '/includes/header.php';
         ?>
-        <div class="max-w-xl mx-auto my-12 bg-white rounded-3xl border-2 border-red-200 p-8 text-center shadow-lg">
-            <div class="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full text-red-600 text-3xl mb-4">
-                🚫
-            </div>
-            <span class="inline-block px-3 py-1 bg-red-100 text-red-800 text-xs font-bold rounded-full mb-3 uppercase tracking-wider">
-                IDOR Protection Triggered (HTTP 403)
+        <div class="max-w-xl mx-auto my-12 bg-white rounded-xl border border-rose-200 p-8 text-center">
+            <span class="inline-block px-2.5 py-1 bg-rose-50 text-rose-700 text-[11px] font-semibold rounded border border-rose-200 mb-3 uppercase tracking-wider">
+                HTTP 403 Forbidden &bull; IDOR Protection
             </span>
-            <h1 class="text-2xl font-black text-gray-900 mb-2">Akses Ditolak: Pelanggaran Otorisasi!</h1>
-            <p class="text-sm text-gray-600 leading-relaxed mb-6">
-                Sistem mendeteksi bahwa Anda (<strong><?= e(auth_user()['email']) ?></strong>) mencoba mengakses data faktur transaksi ID #<strong><?= e($orderId) ?></strong> milik pengguna lain tanpa izin.
+            <h1 class="text-xl font-bold text-zinc-900 mb-2">Akses Ditolak: Pelanggaran Otorisasi</h1>
+            <p class="text-xs text-zinc-600 leading-relaxed mb-6">
+                Sistem mendeteksi bahwa akun Anda (<strong><?= e(auth_user()['email']) ?></strong>) mencoba mengakses data faktur transaksi ID #<strong><?= e($orderId) ?></strong> milik pengguna lain tanpa izin.
             </p>
-            <div class="p-4 bg-gray-50 rounded-xl text-left text-xs font-mono text-gray-600 mb-6 border border-gray-200">
-                <strong>🛡️ Penjelasan Keamanan Cyber:</strong><br>
-                Sistem menerapkan verifikasi kepemilikan data (<em>Authorization Check</em>) di tingkat query backend dengan parameter <code class="text-indigo-600 font-bold">WHERE id = ? AND user_id = ?</code> sehingga manipulasi parameter URL (IDOR) berhasil dicegah secara menyeluruh.
+            <div class="p-4 bg-zinc-50 rounded-lg text-left text-xs font-mono text-zinc-700 mb-6 border border-zinc-200">
+                <span class="font-bold block text-zinc-900 mb-1">Mekanisme Pengamanan Backend:</span>
+                Query otorisasi memvalidasi relasi kepemilikan data:
+                <code class="block mt-1 bg-white p-2 border border-zinc-200 rounded text-zinc-800">
+                    WHERE id = ? AND user_id = ?
+                </code>
             </div>
-            <a href="orders.php" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition">
-                &larr; Kembali ke Riwayat Pesanan Saya
+            <a href="orders.php" class="inline-block bg-zinc-900 hover:bg-zinc-800 text-white font-medium px-4 py-2 rounded-lg text-xs transition">
+                &larr; Kembali ke Riwayat Pesanan
             </a>
         </div>
         <?php
@@ -63,101 +63,95 @@ $itemsStmt = $pdo->prepare("SELECT * FROM order_items WHERE order_id = ?");
 $itemsStmt->execute([$orderId]);
 $items = $itemsStmt->fetchAll();
 
-$pageTitle = "Faktur Pesanan " . $order['order_number'];
+$pageTitle = "Faktur " . $order['order_number'];
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="max-w-4xl mx-auto">
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <a href="<?= is_admin() ? 'admin/orders.php' : 'orders.php' ?>" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
+<div class="max-w-3xl mx-auto">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <a href="<?= is_admin() ? 'admin/orders.php' : 'orders.php' ?>" class="text-xs font-medium text-zinc-500 hover:text-zinc-900 transition flex items-center space-x-1">
             <span>&larr;</span>
-            <span>Kembali ke <?= is_admin() ? 'Kelola Pesanan Admin' : 'Riwayat Pesanan' ?></span>
+            <span>Kembali ke <?= is_admin() ? 'Kelola Pesanan' : 'Riwayat Pesanan' ?></span>
         </a>
 
-        <div class="flex items-center space-x-2">
-            <button onclick="window.print()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold px-4 py-2 rounded-xl transition flex items-center space-x-1">
-                <span>🖨️</span>
-                <span>Cetak Faktur</span>
-            </button>
-        </div>
+        <button onclick="window.print()" class="bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-700 text-xs font-medium px-3 py-1.5 rounded-lg transition">
+            Cetak Faktur
+        </button>
     </div>
 
-    <!-- KARTU FAKTUR -->
-    <div class="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden p-8 sm:p-12 print:border-none print:shadow-none">
+    <!-- KARTU FAKTUR BERSIH -->
+    <div class="bg-white rounded-xl border border-zinc-200 p-8 sm:p-10 print:border-none print:shadow-none text-xs">
         
         <!-- Header Faktur -->
-        <div class="flex flex-wrap items-center justify-between border-b border-gray-100 pb-8 mb-8 gap-4">
+        <div class="flex flex-wrap items-center justify-between border-b border-zinc-100 pb-6 mb-6 gap-4">
             <div>
-                <div class="flex items-center space-x-2 text-xl font-black text-indigo-950 mb-1">
-                    <span>🛡️</span>
-                    <span>SecureShop</span>
-                </div>
-                <p class="text-xs text-gray-400">Bukti Pembayaran & Faktur Transaksi Sah</p>
+                <span class="text-base font-bold text-zinc-900 tracking-tight block">SecureStore</span>
+                <p class="text-zinc-400 text-[11px]">Faktur Transaksi Pelanggan</p>
             </div>
             <div class="text-right">
-                <span class="text-xs font-mono text-gray-400 block">Nomor Pesanan</span>
-                <span class="text-lg font-black text-indigo-900 font-mono"><?= e($order['order_number']) ?></span>
-                <span class="text-xs text-gray-500 block"><?= date('d F Y, H:i', strtotime($order['created_at'])) ?> WIB</span>
+                <span class="text-zinc-400 text-[11px] block">Nomor Pesanan</span>
+                <span class="text-sm font-bold text-zinc-900 font-mono"><?= e($order['order_number']) ?></span>
+                <span class="text-zinc-500 text-[11px] block"><?= date('d F Y, H:i', strtotime($order['created_at'])) ?> WIB</span>
             </div>
         </div>
 
         <!-- Info Pemesan & Status -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-8 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
             <div>
-                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Tujuan Pengiriman:</h4>
-                <p class="font-bold text-gray-900"><?= e($order['customer_name']) ?></p>
-                <p class="text-xs text-gray-500 mb-2"><?= e($order['customer_email']) ?></p>
-                <p class="text-gray-600 text-xs leading-relaxed whitespace-pre-line"><?= e($order['shipping_address']) ?></p>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 block mb-1">Tujuan Pengiriman</span>
+                <p class="font-semibold text-zinc-900"><?= e($order['customer_name']) ?></p>
+                <p class="text-zinc-500 text-[11px] mb-2"><?= e($order['customer_email']) ?></p>
+                <p class="text-zinc-600 whitespace-pre-line leading-relaxed"><?= e($order['shipping_address']) ?></p>
                 <?php if (!empty($order['notes'])): ?>
-                    <p class="mt-2 text-xs text-amber-700 bg-amber-50 p-2 rounded-lg border border-amber-200">
+                    <p class="mt-2 text-zinc-600 bg-zinc-50 p-2 rounded border border-zinc-200 text-[11px]">
                         <strong>Catatan:</strong> <?= e($order['notes']) ?>
                     </p>
                 <?php endif; ?>
             </div>
 
             <div class="sm:text-right">
-                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Status Pesanan:</h4>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 block mb-1">Status Transaksi</span>
                 <?php 
                     $statusBadges = [
-                        'pending'    => 'bg-amber-100 text-amber-800 border-amber-200',
-                        'processing' => 'bg-blue-100 text-blue-800 border-blue-200',
-                        'completed'  => 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                        'cancelled'  => 'bg-rose-100 text-rose-800 border-rose-200',
+                        'pending'    => 'bg-amber-50 text-amber-800 border-amber-200',
+                        'processing' => 'bg-blue-50 text-blue-800 border-blue-200',
+                        'completed'  => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                        'cancelled'  => 'bg-rose-50 text-rose-800 border-rose-200',
                     ];
-                    $badge = $statusBadges[$order['status']] ?? 'bg-gray-100 text-gray-800';
+                    $badge = $statusBadges[$order['status']] ?? 'bg-zinc-100 text-zinc-700 border-zinc-200';
                 ?>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border <?= $badge ?>">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-semibold border <?= $badge ?>">
                     <?= strtoupper(e($order['status'])) ?>
                 </span>
-                <p class="text-xs text-gray-400 mt-3">Metode Pembayaran: <span class="font-semibold text-gray-700">Bank Transfer / QRIS (Lunas)</span></p>
+                <p class="text-zinc-400 text-[11px] mt-2">Metode: Bank Transfer (Lunas)</p>
             </div>
         </div>
 
         <!-- Rincian Produk -->
-        <div class="border border-gray-100 rounded-2xl overflow-hidden mb-8">
-            <table class="w-full text-left text-sm text-gray-600">
-                <thead class="bg-gray-50 text-gray-400 uppercase text-[11px] font-bold border-b border-gray-100">
+        <div class="border border-zinc-200 rounded-lg overflow-hidden mb-6">
+            <table class="w-full text-left text-xs text-zinc-600">
+                <thead class="bg-zinc-50 text-zinc-400 uppercase text-[10px] font-bold border-b border-zinc-200">
                     <tr>
-                        <th class="py-3.5 px-6">Nama Produk</th>
-                        <th class="py-3.5 px-4 text-center">Harga Satuan</th>
-                        <th class="py-3.5 px-4 text-center">Jumlah</th>
-                        <th class="py-3.5 px-6 text-right">Subtotal</th>
+                        <th class="py-2.5 px-4">Nama Produk</th>
+                        <th class="py-2.5 px-3 text-center">Harga</th>
+                        <th class="py-2.5 px-3 text-center">Jumlah</th>
+                        <th class="py-2.5 px-4 text-right">Subtotal</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
+                <tbody class="divide-y divide-zinc-100">
                     <?php foreach ($items as $it): ?>
                         <tr>
-                            <td class="py-4 px-6 font-semibold text-gray-900"><?= e($it['product_name']) ?></td>
-                            <td class="py-4 px-4 text-center text-xs">Rp <?= number_format($it['price'], 0, ',', '.') ?></td>
-                            <td class="py-4 px-4 text-center text-xs font-bold"><?= $it['quantity'] ?></td>
-                            <td class="py-4 px-6 text-right font-bold text-gray-900">Rp <?= number_format($it['subtotal'], 0, ',', '.') ?></td>
+                            <td class="py-3 px-4 font-medium text-zinc-900"><?= e($it['product_name']) ?></td>
+                            <td class="py-3 px-3 text-center text-zinc-500">Rp <?= number_format($it['price'], 0, ',', '.') ?></td>
+                            <td class="py-3 px-3 text-center font-medium"><?= $it['quantity'] ?></td>
+                            <td class="py-3 px-4 text-right font-medium text-zinc-900">Rp <?= number_format($it['subtotal'], 0, ',', '.') ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
-                <tfoot class="bg-gray-50 border-t border-gray-100 font-bold text-gray-900">
+                <tfoot class="bg-zinc-50 border-t border-zinc-200 font-bold text-zinc-900">
                     <tr>
-                        <td colspan="3" class="py-4 px-6 text-right">Total Transaksi :</td>
-                        <td class="py-4 px-6 text-right text-indigo-600 text-base">
+                        <td colspan="3" class="py-3 px-4 text-right">Total Transaksi :</td>
+                        <td class="py-3 px-4 text-right text-sm">
                             Rp <?= number_format($order['total_amount'], 0, ',', '.') ?>
                         </td>
                     </tr>
@@ -165,12 +159,9 @@ require_once __DIR__ . '/includes/header.php';
             </table>
         </div>
 
-        <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center justify-between text-xs text-emerald-800">
-            <div class="flex items-center space-x-2">
-                <span>🛡️</span>
-                <span>Faktur ini diverifikasi aman dengan kontrol otorisasi Anti-IDOR.</span>
-            </div>
-            <span class="font-mono text-[11px]">User ID: #<?= e($order['user_id']) ?></span>
+        <div class="p-3 bg-zinc-50 rounded-lg border border-zinc-200 flex items-center justify-between text-[11px] text-zinc-500">
+            <span>Status Otorisasi: Valid (Kepemilikan diverifikasi)</span>
+            <span class="font-mono text-zinc-400">UID: #<?= e($order['user_id']) ?></span>
         </div>
 
     </div>

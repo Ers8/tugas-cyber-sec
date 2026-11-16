@@ -24,6 +24,13 @@ try {
     $pdo->exec($sql);
     echo "✅ Berhasil mengeksekusi skrip skema database sql/schema.sql!\n\n";
 
+    // Hash kata sandi langsung menggunakan fungsi password_hash native PHP
+    $defaultPassword = 'Password123!';
+    $nativeHash = password_hash($defaultPassword, PASSWORD_BCRYPT);
+    $updateStmt = $pdo->prepare("UPDATE users SET password = ? WHERE email IN ('admin@ecommerce.test', 'customer@ecommerce.test', 'budi@ecommerce.test')");
+    $updateStmt->execute([$nativeHash]);
+    echo "🔐 Password ketiga akun uji coba berhasil di-hash langsung via PHP Bcrypt!\n\n";
+
     echo "📊 Verifikasi Data Awal:\n";
     $usersCount = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
     $prodCount = $pdo->query("SELECT COUNT(*) FROM products")->fetchColumn();

@@ -63,8 +63,8 @@ Dibuat untuk memenuhi Tugas Project Mata Kuliah **Cyber Security** (Pra-UTS).
 ### Langkah Menjalankan:
 1. **Clone repository ini**:
    ```bash
-   git clone <URL_REPOSITORY_ANDA>
-   cd tugas-keamanan-cyber
+   git clone https://github.com/Ers8/tugas-cyber-sec.git
+   cd tugas-cyber-sec
    ```
 
 2. **Salin konfigurasi Environment Variable**:
@@ -128,6 +128,6 @@ Pengujian mandiri dilakukan menggunakan skrip uji `php test_security.php` dan si
 
 ---
 
-## 🌐 9. URL Aplikasi Online
-- **URL Live (HTTPS)**: *(Isi dengan URL hosting Anda, misalnya: `https://ecommerce-cybersec.onrender.com`)*
-- **URL Repository**: *(Isi dengan link repository GitHub/GitLab Anda)*
+## 🌐 9. URL Repository & Aplikasi Online
+- **URL Repository GitHub**: [https://github.com/Ers8/tugas-cyber-sec](https://github.com/Ers8/tugas-cyber-sec)
+- **URL Live (HTTPS)**: *(Isi dengan URL hosting Anda setelah dideploy, misalnya: `https://...`)*

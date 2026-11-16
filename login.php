@@ -19,11 +19,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $password = $_POST['password'] ?? '';
 
         if (empty($email) || empty($password)) {
-            $error = "Email dan password wajib diisi!";
+            $error = "Email dan kata sandi wajib diisi.";
         } else {
             // 2. Cek Rate Limiting (Pencegahan Brute-Force)
             if (!check_login_rate_limit($pdo, $email, 5, 5)) {
-                $error = "Terlalu banyak percobaan login gagal. Demi keamanan, akun/IP Anda dibatasi sementara selama 5 menit.";
+                $error = "Terlalu banyak percobaan login gagal. Demi keamanan, akun/IP dibatasi sementara selama 5 menit.";
             } else {
                 // 3. Query dengan PDO Prepared Statement (Anti SQL Injection)
                 $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ? LIMIT 1");
@@ -32,19 +32,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 // 4. Verifikasi Password Hashing Bcrypt
                 if ($user && password_verify($password, $user['password'])) {
-                    // Bersihkan log percobaan login gagal
                     clear_login_attempts($pdo, $email);
-
-                    // Mencegah Session Fixation
                     session_regenerate_id(true);
 
-                    // Simpan data sesi pengguna
                     $_SESSION['user_id'] = $user['id'];
                     $_SESSION['user_name'] = $user['name'];
                     $_SESSION['user_email'] = $user['email'];
                     $_SESSION['user_role'] = $user['role'];
 
-                    set_flash('success', "Selamat datang kembali, " . e($user['name']) . "!");
+                    set_flash('success', "Selamat datang, " . e($user['name']) . ".");
                     
                     if ($user['role'] === 'admin') {
                         header("Location: admin/index.php");
@@ -53,66 +49,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     exit;
                 } else {
-                    // Catat percobaan login gagal untuk rate limiter
                     record_login_attempt($pdo, $email);
-                    $error = "Email atau password yang Anda masukkan salah!";
+                    $error = "Alamat email atau kata sandi tidak sesuai.";
                 }
             }
         }
     }
 }
 
-$pageTitle = "Login Akun";
+$pageTitle = "Masuk";
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="max-w-md mx-auto my-12 bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-    <div class="text-center mb-6">
-        <div class="inline-flex items-center justify-center w-12 h-12 bg-indigo-100 rounded-full text-indigo-700 text-2xl mb-3">
-            🔐
-        </div>
-        <h2 class="text-2xl font-bold text-gray-900">Masuk ke Akun Anda</h2>
-        <p class="text-sm text-gray-500 mt-1">Sistem terlindungi enkripsi dan rate limiter</p>
+<div class="max-w-sm mx-auto my-10 bg-white p-6 sm:p-8 rounded-xl border border-zinc-200">
+    <div class="mb-6">
+        <h2 class="text-xl font-bold text-zinc-900 tracking-tight">Masuk</h2>
+        <p class="text-xs text-zinc-500 mt-1">Masukkan kredensial akun Anda untuk melanjutkan.</p>
     </div>
 
     <?php if ($error): ?>
-        <div class="mb-4 bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg">
-            <p class="text-sm text-red-700"><?= e($error) ?></p>
+        <div class="mb-4 bg-rose-50 border border-rose-200 p-3 rounded-lg text-xs text-rose-800">
+            <?= e($error) ?>
         </div>
     <?php endif; ?>
 
-    <form action="login.php" method="POST" class="space-y-4">
+    <form action="login.php" method="POST" class="space-y-4 text-xs">
         <?= csrf_field() ?>
 
         <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">Alamat Email</label>
+            <label class="block font-medium text-zinc-700 mb-1">Email</label>
             <input type="email" name="email" required value="<?= isset($_POST['email']) ? e($_POST['email']) : '' ?>"
-                   class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                   class="w-full px-3 py-2 rounded-lg border border-zinc-300 focus:outline-none focus:ring-1 focus:ring-zinc-900 text-xs"
                    placeholder="nama@email.com">
         </div>
 
         <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">Kata Sandi</label>
+            <label class="block font-medium text-zinc-700 mb-1">Kata Sandi</label>
             <input type="password" name="password" required
-                   class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                   class="w-full px-3 py-2 rounded-lg border border-zinc-300 focus:outline-none focus:ring-1 focus:ring-zinc-900 text-xs"
                    placeholder="••••••••">
         </div>
 
         <button type="submit" 
-                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg shadow transition text-sm">
-            Masuk Sekarang
+                class="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-medium py-2 rounded-lg transition text-xs mt-2">
+            Masuk
         </button>
     </form>
 
-    <div class="mt-6 pt-6 border-t border-gray-100 text-center text-sm text-gray-500">
+    <div class="mt-5 pt-5 border-t border-zinc-100 text-center text-xs text-zinc-500">
         Belum memiliki akun? 
-        <a href="register.php" class="text-indigo-600 font-semibold hover:underline">Daftar Akun Baru</a>
-    </div>
-
-    <div class="mt-4 p-3 bg-indigo-50 rounded-lg text-xs text-indigo-900">
-        <strong>💡 Info Akun Uji Coba:</strong><br>
-        • Admin: <span class="font-mono">admin@ecommerce.test</span> (Pass: <span class="font-mono">Password123!</span>)<br>
-        • Customer: <span class="font-mono">customer@ecommerce.test</span> (Pass: <span class="font-mono">Password123!</span>)
+        <a href="register.php" class="text-zinc-900 font-semibold hover:underline">Daftar sekarang</a>
     </div>
 </div>
 

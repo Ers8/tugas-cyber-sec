@@ -73,14 +73,14 @@ CREATE TABLE IF NOT EXISTS `login_attempts` (
 -- ==============================================================
 -- DATA AWAL (SEED DATA UNTUK PENGUJIAN)
 -- Password untuk semua akun default adalah: Password123!
--- Hash Bcrypt: $2y$10$cjZMmHy8DR7KQe8gjRc1EeIfigEIrajMdd0DMhnD43J8coV1ioqG.
+-- Hash Bcrypt Asli PHP: $2y$10$zRCQLSivRfvjq23u0jbVHuua6zPy1goiAEDnVIKJSjN0QpQfRZ0xq
 -- ==============================================================
 
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`) VALUES
-(1, 'Administrator Toko', 'admin@ecommerce.test', '$2y$10$cjZMmHy8DR7KQe8gjRc1EeIfigEIrajMdd0DMhnD43J8coV1ioqG.', 'admin'),
-(2, 'Ahmad Customer', 'customer@ecommerce.test', '$2y$10$cjZMmHy8DR7KQe8gjRc1EeIfigEIrajMdd0DMhnD43J8coV1ioqG.', 'customer'),
-(3, 'Budi Pembeli (Uji IDOR)', 'budi@ecommerce.test', '$2y$10$cjZMmHy8DR7KQe8gjRc1EeIfigEIrajMdd0DMhnD43J8coV1ioqG.', 'customer')
-ON DUPLICATE KEY UPDATE `id`=`id`;
+(1, 'Administrator Toko', 'admin@ecommerce.test', '$2y$10$zRCQLSivRfvjq23u0jbVHuua6zPy1goiAEDnVIKJSjN0QpQfRZ0xq', 'admin'),
+(2, 'Ahmad Customer', 'customer@ecommerce.test', '$2y$10$zRCQLSivRfvjq23u0jbVHuua6zPy1goiAEDnVIKJSjN0QpQfRZ0xq', 'customer'),
+(3, 'Budi Pembeli (Uji IDOR)', 'budi@ecommerce.test', '$2y$10$zRCQLSivRfvjq23u0jbVHuua6zPy1goiAEDnVIKJSjN0QpQfRZ0xq', 'customer')
+ON DUPLICATE KEY UPDATE `password`=VALUES(`password`);
 
 INSERT INTO `categories` (`id`, `name`) VALUES
 (1, 'Elektronik & Gadget'),

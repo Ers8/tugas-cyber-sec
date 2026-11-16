@@ -55,118 +55,114 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $_SESSION['cart'][$productId] = $qty;
     }
 
-    set_flash('success', 'Produk berhasil ditambahkan ke keranjang belanja!');
+    set_flash('success', 'Produk berhasil ditambahkan ke keranjang.');
     header("Location: index.php");
     exit;
 }
 
-$pageTitle = "Katalog Produk Aman";
+$pageTitle = "Katalog Produk";
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<!-- BANNER HERO -->
-<div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-indigo-950 text-white rounded-3xl p-8 sm:p-12 mb-10 shadow-lg relative overflow-hidden">
-    <div class="max-w-2xl relative z-10">
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 mb-4">
-            🔒 Keamanan Berlapis Berstandar Cyber Security
-        </span>
-        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4">
-            Platform Belanja Online Aman & Terpercaya
-        </h1>
-        <p class="text-indigo-200 text-sm sm:text-base leading-relaxed mb-6">
-            Aplikasi e-commerce ini dilengkapi pengamanan terhadap SQL Injection, Cross-Site Scripting (XSS), IDOR, Brute Force, serta manajemen sesi berenkripsi.
-        </p>
-        <div class="flex flex-wrap gap-3">
-            <a href="#katalog" class="bg-white text-indigo-950 font-bold px-6 py-3 rounded-xl shadow hover:bg-indigo-50 transition text-sm">
-                Jelajahi Produk
-            </a>
-            <?php if (!is_logged_in()): ?>
-                <a href="login.php" class="bg-indigo-700/60 hover:bg-indigo-700 text-white font-semibold px-5 py-3 rounded-xl border border-indigo-500/40 transition text-sm">
-                    Masuk Akun Uji Coba
-                </a>
-            <?php endif; ?>
+<!-- HEADER JUDUL BERSIH -->
+<div class="mb-8 pb-6 border-b border-zinc-200">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-zinc-900">Katalog Produk</h1>
+            <p class="text-xs text-zinc-500 mt-1">
+                Katalog produk toko online berstandar secure coding dan perlindungan data transaksi.
+            </p>
+        </div>
+        
+        <!-- Search bar mobile -->
+        <div class="sm:hidden w-full">
+            <form action="index.php" method="GET">
+                <input type="text" name="q" value="<?= e($search) ?>" placeholder="Cari produk..." 
+                       class="w-full bg-white text-zinc-800 placeholder-zinc-400 text-xs rounded-lg px-3 py-2 border border-zinc-300">
+            </form>
         </div>
     </div>
 </div>
 
-<!-- FILTER KATEGORI -->
-<div id="katalog" class="mb-8 flex flex-wrap items-center justify-between gap-4">
-    <div class="flex flex-wrap gap-2 items-center">
+<!-- FILTER KATEGORI MINIMALIS -->
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-1.5 items-center">
         <a href="index.php" 
-           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition <?= ($categoryId === 0 && empty($search)) ? 'bg-indigo-600 text-white shadow' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-100' ?>">
-            Semua Produk
+           class="px-3 py-1.5 rounded-lg text-xs font-medium transition <?= ($categoryId === 0 && empty($search)) ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100' ?>">
+            Semua
         </a>
         <?php foreach ($categories as $cat): ?>
             <a href="index.php?category=<?= $cat['id'] ?>" 
-               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition <?= ($categoryId === (int)$cat['id']) ? 'bg-indigo-600 text-white shadow' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-100' ?>">
+               class="px-3 py-1.5 rounded-lg text-xs font-medium transition <?= ($categoryId === (int)$cat['id']) ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100' ?>">
                 <?= e($cat['name']) ?>
             </a>
         <?php endforeach; ?>
     </div>
 
     <?php if (!empty($search)): ?>
-        <div class="text-xs text-gray-500">
-            Hasil pencarian untuk: <strong class="text-gray-800">"<?= e($search) ?>"</strong>
-            <a href="index.php" class="text-indigo-600 hover:underline ml-2">Reset</a>
+        <div class="text-xs text-zinc-500">
+            Pencarian: <span class="font-medium text-zinc-800">"<?= e($search) ?>"</span>
+            <a href="index.php" class="text-zinc-400 hover:text-zinc-700 ml-2">Reset</a>
         </div>
     <?php endif; ?>
 </div>
 
-<!-- GRID PRODUK -->
+<!-- GRID PRODUK MINIMALIS -->
 <?php if (empty($products)): ?>
-    <div class="bg-white rounded-2xl p-12 text-center border border-gray-100 shadow-sm">
-        <div class="text-5xl mb-4">🔍</div>
-        <h3 class="text-lg font-bold text-gray-800 mb-1">Produk Tidak Ditemukan</h3>
-        <p class="text-sm text-gray-500 mb-6">Coba kata kunci lain atau pilih kategori yang berbeda.</p>
-        <a href="index.php" class="inline-block bg-indigo-600 text-white text-xs font-semibold px-5 py-2.5 rounded-lg shadow hover:bg-indigo-700 transition">
+    <div class="bg-white rounded-xl p-12 text-center border border-zinc-200">
+        <h3 class="text-sm font-semibold text-zinc-800 mb-1">Produk Tidak Ditemukan</h3>
+        <p class="text-xs text-zinc-500 mb-4">Tidak ada produk yang cocok dengan filter atau kata kunci Anda.</p>
+        <a href="index.php" class="inline-block bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-zinc-800 transition">
             Lihat Semua Produk
         </a>
     </div>
 <?php else: ?>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         <?php foreach ($products as $p): ?>
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition flex flex-col overflow-hidden group">
+            <div class="bg-white rounded-xl border border-zinc-200/90 hover:border-zinc-300 transition flex flex-col overflow-hidden">
                 
-                <!-- Foto Produk (dengan fallback) -->
-                <div class="h-48 bg-gray-100 overflow-hidden relative">
+                <!-- Foto Produk -->
+                <div class="h-44 bg-zinc-100 overflow-hidden relative">
                     <?php if (!empty($p['image_url'])): ?>
-                        <img src="<?= e($p['image_url']) ?>" alt="<?= e($p['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <img src="<?= e(image_url($p['image_url'])) ?>" alt="<?= e($p['name']) ?>" class="w-full h-full object-cover">
                     <?php else: ?>
-                        <div class="w-full h-full flex items-center justify-center text-4xl text-gray-300">🛍️</div>
+                        <div class="w-full h-full flex items-center justify-center text-xs text-zinc-400">
+                            Foto tidak tersedia
+                        </div>
                     <?php endif; ?>
-                    <span class="absolute top-3 left-3 bg-indigo-900/80 backdrop-blur-sm text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">
+                    <span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-sm text-zinc-700 text-[10px] font-medium px-2 py-0.5 rounded border border-zinc-200/60">
                         <?= e($p['category_name']) ?>
                     </span>
                 </div>
 
                 <!-- Informasi Produk -->
-                <div class="p-5 flex flex-col flex-grow">
-                    <h3 class="font-bold text-gray-900 text-base mb-1 line-clamp-1" title="<?= e($p['name']) ?>">
+                <div class="p-4 flex flex-col flex-grow">
+                    <h3 class="font-semibold text-zinc-900 text-sm mb-1 line-clamp-1" title="<?= e($p['name']) ?>">
                         <?= e($p['name']) ?>
                     </h3>
-                    <p class="text-xs text-gray-500 mb-4 line-clamp-2 leading-relaxed">
+                    <p class="text-xs text-zinc-500 mb-4 line-clamp-2 leading-relaxed">
                         <?= e($p['description']) ?>
                     </p>
 
-                    <div class="mt-auto pt-3 border-t border-gray-50 flex items-center justify-between">
+                    <div class="mt-auto pt-3 border-t border-zinc-100 flex items-center justify-between">
                         <div>
-                            <span class="text-[11px] text-gray-400 block">Harga</span>
-                            <span class="text-base font-extrabold text-indigo-600">
+                            <span class="text-[10px] text-zinc-400 block">Harga</span>
+                            <span class="text-sm font-semibold text-zinc-900">
                                 Rp <?= number_format($p['price'], 0, ',', '.') ?>
                             </span>
                         </div>
                         <div class="text-right">
-                            <span class="text-[10px] text-gray-400 block">Stok</span>
-                            <span class="text-xs font-semibold <?= $p['stock'] > 0 ? 'text-emerald-600' : 'text-rose-500' ?>">
+                            <span class="text-[10px] text-zinc-400 block">Stok</span>
+                            <span class="text-xs font-medium <?= $p['stock'] > 0 ? 'text-zinc-600' : 'text-rose-500' ?>">
                                 <?= $p['stock'] > 0 ? e($p['stock']) . ' pcs' : 'Habis' ?>
                             </span>
                         </div>
                     </div>
 
-                    <!-- Tombol Aksi -->
-                    <div class="mt-4 grid grid-cols-2 gap-2">
+                    <!-- Tombol Aksi Bersih -->
+                    <div class="mt-3.5 grid grid-cols-2 gap-2">
                         <a href="product_detail.php?id=<?= $p['id'] ?>" 
-                           class="text-center py-2 px-3 border border-gray-200 text-gray-700 rounded-xl text-xs font-semibold hover:bg-gray-50 transition">
+                           class="text-center py-1.5 px-3 border border-zinc-200 text-zinc-700 rounded-lg text-xs font-medium hover:bg-zinc-50 transition">
                             Detail
                         </a>
                         
@@ -177,12 +173,12 @@ require_once __DIR__ . '/includes/header.php';
                                 <input type="hidden" name="product_id" value="<?= $p['id'] ?>">
                                 <input type="hidden" name="quantity" value="1">
                                 <button type="submit" 
-                                        class="w-full text-center py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow transition">
+                                        class="w-full text-center py-1.5 px-3 bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg text-xs font-medium transition">
                                     + Keranjang
                                 </button>
                             </form>
                         <?php else: ?>
-                            <button disabled class="w-full text-center py-2 px-3 bg-gray-100 text-gray-400 rounded-xl text-xs font-semibold cursor-not-allowed">
+                            <button disabled class="w-full text-center py-1.5 px-3 bg-zinc-100 text-zinc-400 rounded-lg text-xs font-medium cursor-not-allowed">
                                 Habis
                             </button>
                         <?php endif; ?>

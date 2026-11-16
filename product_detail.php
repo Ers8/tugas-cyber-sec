@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $_SESSION['cart'][$id] = $qty;
         }
 
-        set_flash('success', "Berhasil menambahkan {$qty} pcs ke keranjang belanja!");
+        set_flash('success', "Berhasil menambahkan {$qty} item ke keranjang.");
         header("Location: cart.php");
         exit;
     }
@@ -56,53 +56,51 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="mb-6">
-    <a href="index.php" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
+    <a href="index.php" class="text-xs font-medium text-zinc-500 hover:text-zinc-900 transition flex items-center space-x-1">
         <span>&larr;</span>
         <span>Kembali ke Katalog Produk</span>
     </a>
 </div>
 
-<div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden p-6 sm:p-10">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+<div class="bg-white rounded-xl border border-zinc-200 overflow-hidden p-6 sm:p-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
         
         <!-- Foto Produk -->
-        <div class="bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 flex items-center justify-center min-h-[320px]">
+        <div class="bg-zinc-100 rounded-lg overflow-hidden border border-zinc-200/80 flex items-center justify-center min-h-[300px]">
             <?php if (!empty($product['image_url'])): ?>
-                <img src="<?= e($product['image_url']) ?>" alt="<?= e($product['name']) ?>" class="w-full h-96 object-cover">
+                <img src="<?= e(image_url($product['image_url'])) ?>" alt="<?= e($product['name']) ?>" class="w-full h-80 object-cover">
             <?php else: ?>
-                <div class="text-7xl">🛍️</div>
+                <span class="text-xs text-zinc-400">Foto tidak tersedia</span>
             <?php endif; ?>
         </div>
 
         <!-- Detail Produk -->
-        <div>
-            <span class="inline-block bg-indigo-50 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full mb-3">
+        <div class="flex flex-col">
+            <span class="self-start text-[11px] font-medium text-zinc-600 bg-zinc-100 px-2.5 py-0.5 rounded border border-zinc-200/60 mb-2">
                 <?= e($product['category_name']) ?>
             </span>
             
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3">
+            <h1 class="text-xl sm:text-2xl font-bold text-zinc-900 mb-2">
                 <?= e($product['name']) ?>
             </h1>
 
-            <div class="text-3xl font-black text-indigo-600 mb-6">
+            <div class="text-2xl font-bold text-zinc-900 mb-5">
                 Rp <?= number_format($product['price'], 0, ',', '.') ?>
             </div>
 
-            <div class="prose prose-sm text-gray-600 mb-8 border-y border-gray-100 py-4">
-                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Deskripsi Produk:</h4>
-                <p class="leading-relaxed whitespace-pre-line"><?= e($product['description']) ?></p>
+            <div class="text-xs text-zinc-600 mb-6 border-y border-zinc-100 py-4 leading-relaxed">
+                <span class="text-[11px] font-semibold text-zinc-900 block mb-1">Deskripsi</span>
+                <p class="whitespace-pre-line text-zinc-600"><?= e($product['description']) ?></p>
             </div>
 
-            <div class="flex items-center space-x-4 mb-6 text-sm">
-                <span class="text-gray-500">Status Stok:</span>
+            <div class="flex items-center space-x-2 mb-6 text-xs text-zinc-600">
+                <span>Ketersediaan:</span>
                 <?php if ($product['stock'] > 0): ?>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                        Tersedia (<?= e($product['stock']) ?> pcs)
+                    <span class="font-medium text-zinc-900">
+                        Tersedia (<?= e($product['stock']) ?> unit)
                     </span>
                 <?php else: ?>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">
-                        Stok Habis
-                    </span>
+                    <span class="font-medium text-rose-600">Stok Habis</span>
                 <?php endif; ?>
             </div>
 
@@ -111,21 +109,20 @@ require_once __DIR__ . '/includes/header.php';
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="add_to_cart">
                     
-                    <div class="flex items-center space-x-4">
-                        <label class="text-sm font-semibold text-gray-700">Jumlah:</label>
+                    <div class="flex items-center space-x-3">
+                        <label class="text-xs font-medium text-zinc-700">Jumlah:</label>
                         <input type="number" name="quantity" value="1" min="1" max="<?= $product['stock'] ?>"
-                               class="w-24 px-3 py-2 border border-gray-300 rounded-xl text-center font-bold text-sm focus:ring-2 focus:ring-indigo-500">
+                               class="w-20 px-3 py-2 border border-zinc-300 rounded-lg text-center font-semibold text-xs focus:ring-1 focus:ring-zinc-900">
                         
                         <button type="submit" 
-                                class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition text-sm flex items-center justify-center space-x-2">
-                            <span>🛒</span>
-                            <span>Masukkan ke Keranjang</span>
+                                class="flex-1 bg-zinc-900 hover:bg-zinc-800 text-white font-medium py-2.5 px-5 rounded-lg transition text-xs">
+                            Masukkan ke Keranjang
                         </button>
                     </div>
                 </form>
             <?php else: ?>
-                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 text-center text-sm text-gray-500 font-medium">
-                    Mohon maaf, stok produk ini saat ini sedang kosong.
+                <div class="p-3 bg-zinc-50 rounded-lg border border-zinc-200 text-center text-xs text-zinc-500">
+                    Stok produk ini sedang kosong.
                 </div>
             <?php endif; ?>
 

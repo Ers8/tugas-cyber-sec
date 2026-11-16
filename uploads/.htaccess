@@ -1,0 +1,8 @@
+# Mencegah eksekusi script PHP di direktori uploads (Mitigasi WebShell / Remote Code Execution)
+<FilesMatch "(?i)\.(php|phtml|php3|php4|php5|phps|cgi|pl|py|sh)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Mencegah Directory Listing
+Options -Indexes

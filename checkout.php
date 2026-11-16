@@ -26,7 +26,7 @@ $totalAmount = 0;
 foreach ($products as $p) {
     $qty = $_SESSION['cart'][$p['id']] ?? 1;
     if ($qty > $p['stock']) {
-        set_flash('error', "Stok untuk produk {$p['name']} tidak mencukupi (tersisa {$p['stock']} pcs).");
+        set_flash('error', "Stok untuk produk {$p['name']} tidak mencukupi (tersisa {$p['stock']} unit).");
         header("Location: cart.php");
         exit;
     }
@@ -90,10 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $updateStock->execute([$qty, $p['id']]);
                 }
 
-                // Komit transaksi
                 $pdo->commit();
-
-                // Kosongkan keranjang belanja
                 unset($_SESSION['cart']);
 
                 set_flash('success', "Pesanan {$orderNumber} berhasil dibuat!");
@@ -113,80 +110,80 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="max-w-4xl mx-auto">
-    <div class="mb-8">
-        <a href="cart.php" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1 mb-2">
+    <div class="mb-6">
+        <a href="cart.php" class="text-xs font-medium text-zinc-500 hover:text-zinc-900 transition flex items-center space-x-1 mb-2">
             <span>&larr;</span>
             <span>Kembali ke Keranjang</span>
         </a>
-        <h1 class="text-2xl font-black text-gray-900">Konfirmasi & Checkout Pesanan</h1>
-        <p class="text-sm text-gray-500">Lengkapi alamat pengiriman untuk menyelesaikan pesanan Anda.</p>
+        <h1 class="text-xl font-bold text-zinc-900">Konfirmasi Pesanan</h1>
+        <p class="text-xs text-zinc-500 mt-0.5">Lengkapi data pengiriman untuk menyelesaikan pesanan.</p>
     </div>
 
     <?php if ($error): ?>
-        <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg">
-            <p class="text-sm text-red-700"><?= e($error) ?></p>
+        <div class="mb-6 bg-rose-50 border border-rose-200 p-3 rounded-lg text-xs text-rose-800">
+            <?= e($error) ?>
         </div>
     <?php endif; ?>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         
         <!-- Formulir Alamat Pengiriman -->
-        <div class="md:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8">
-            <h3 class="text-base font-bold text-gray-900 mb-4 pb-3 border-b border-gray-100">
-                📍 Data Pengiriman
+        <div class="md:col-span-2 bg-white rounded-xl border border-zinc-200 p-6">
+            <h3 class="text-xs font-semibold text-zinc-900 uppercase tracking-wider mb-4 pb-2 border-b border-zinc-100">
+                Data Pengiriman
             </h3>
 
             <form action="checkout.php" method="POST" class="space-y-4">
                 <?= csrf_field() ?>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Penerima</label>
+                    <label class="block text-xs font-medium text-zinc-700 mb-1">Nama Pemesan</label>
                     <input type="text" disabled value="<?= e($currentUser['name']) ?> (<?= e($currentUser['email']) ?>)"
-                           class="w-full px-4 py-2 bg-gray-50 rounded-lg border border-gray-200 text-sm text-gray-500 cursor-not-allowed">
+                           class="w-full px-3 py-2 bg-zinc-50 rounded-lg border border-zinc-200 text-xs text-zinc-500 cursor-not-allowed">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1">Alamat Lengkap Pengiriman *</label>
+                    <label class="block text-xs font-medium text-zinc-700 mb-1">Alamat Lengkap *</label>
                     <textarea name="shipping_address" required rows="3"
-                              class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 text-sm"
-                              placeholder="Masukkan nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota/kabupaten, dan kode pos..."><?= isset($_POST['shipping_address']) ? e($_POST['shipping_address']) : '' ?></textarea>
+                              class="w-full px-3 py-2 rounded-lg border border-zinc-300 focus:ring-1 focus:ring-zinc-900 text-xs"
+                              placeholder="Alamat jalan, nomor rumah, kota/kabupaten, kode pos..."><?= isset($_POST['shipping_address']) ? e($_POST['shipping_address']) : '' ?></textarea>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1">Catatan Tambahan (Opsional)</label>
+                    <label class="block text-xs font-medium text-zinc-700 mb-1">Catatan Tambahan (Opsional)</label>
                     <input type="text" name="notes" value="<?= isset($_POST['notes']) ? e($_POST['notes']) : '' ?>"
-                           class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 text-sm"
-                           placeholder="Contoh: Titipkan di satpam jika tidak ada orang">
+                           class="w-full px-3 py-2 rounded-lg border border-zinc-300 focus:ring-1 focus:ring-zinc-900 text-xs"
+                           placeholder="Contoh: Titipkan di resepsionis / satpam">
                 </div>
 
-                <div class="pt-4">
+                <div class="pt-3">
                     <button type="submit" 
-                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition text-sm">
-                        Bayar & Konfirmasi Pesanan Sekarang (Rp <?= number_format($totalAmount, 0, ',', '.') ?>)
+                            class="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-medium py-2.5 px-4 rounded-lg transition text-xs">
+                        Konfirmasi & Buat Pesanan (Rp <?= number_format($totalAmount, 0, ',', '.') ?>)
                     </button>
                 </div>
             </form>
         </div>
 
         <!-- Rincian Ringkas -->
-        <div class="bg-gray-50 rounded-2xl border border-gray-200 p-6 h-fit">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-gray-700 mb-4">Item yang Dipesan</h3>
+        <div class="bg-white rounded-xl border border-zinc-200 p-5 h-fit text-xs">
+            <span class="font-semibold text-zinc-900 text-xs uppercase tracking-wider block mb-3 pb-2 border-b border-zinc-100">Item Pesanan</span>
             
-            <div class="divide-y divide-gray-200 text-xs text-gray-600 mb-6">
+            <div class="divide-y divide-zinc-100 text-zinc-600 mb-4">
                 <?php foreach ($cartItems as $item): ?>
-                    <div class="py-2.5 flex justify-between items-center">
+                    <div class="py-2 flex justify-between items-center">
                         <div>
-                            <p class="font-bold text-gray-800"><?= e($item['product']['name']) ?></p>
-                            <span class="text-gray-400"><?= $item['quantity'] ?> x Rp <?= number_format($item['product']['price'], 0, ',', '.') ?></span>
+                            <p class="font-medium text-zinc-900"><?= e($item['product']['name']) ?></p>
+                            <span class="text-[10px] text-zinc-400"><?= $item['quantity'] ?> &times; Rp <?= number_format($item['product']['price'], 0, ',', '.') ?></span>
                         </div>
-                        <span class="font-semibold text-gray-900">Rp <?= number_format($item['subtotal'], 0, ',', '.') ?></span>
+                        <span class="font-medium text-zinc-900">Rp <?= number_format($item['subtotal'], 0, ',', '.') ?></span>
                     </div>
                 <?php endforeach; ?>
             </div>
 
-            <div class="pt-3 border-t border-gray-200 flex justify-between text-base font-black text-gray-900">
-                <span>Total Biaya</span>
-                <span class="text-indigo-600">Rp <?= number_format($totalAmount, 0, ',', '.') ?></span>
+            <div class="pt-2 border-t border-zinc-100 flex justify-between font-bold text-sm text-zinc-900">
+                <span>Total</span>
+                <span>Rp <?= number_format($totalAmount, 0, ',', '.') ?></span>
             </div>
         </div>
 

@@ -204,3 +204,88 @@ function get_flash() {
     }
     return null;
 }
+
+// -------------------------------------------------------------
+// 9. HELPER RESOLUSI URL GAMBAR (INTERNAL / EKSTERNAL)
+// -------------------------------------------------------------
+function image_url($path, $isAdmin = false) {
+    if (empty($path)) {
+        return null;
+    }
+    // Jika URL eksternal (http:// atau https://)
+    if (strpos($path, 'http://') === 0 || strpos($path, 'https://') === 0) {
+        return $path;
+    }
+    // Jika berkas lokal di folder uploads/
+    $prefix = $isAdmin ? '../' : '';
+    return $prefix . ltrim($path, '/');
+}
+
+// -------------------------------------------------------------
+// 10. SECURE FILE UPLOAD HANDLER (Mitigasi Arbitrary File Upload & WebShell)
+// Standar Keamanan: Whitelist Ekstensi, Verifikasi MIME Asli, Random Hash Filename
+// -------------------------------------------------------------
+function upload_product_image($fileInputName, &$error) {
+    if (!isset($_FILES[$fileInputName]) || $_FILES[$fileInputName]['error'] === UPLOAD_ERR_NO_FILE) {
+        return null; // Tidak ada berkas baru yang diunggah
+    }
+
+    $file = $_FILES[$fileInputName];
+
+    // 1. Cek status upload
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        $error = "Terjadi kegagalan saat proses transfer berkas gambar.";
+        return false;
+    }
+
+    // 2. Batasi ukuran berkas (Maksimal 2 MB - Mitigasi DoS)
+    $maxSize = 2 * 1024 * 1024;
+    if ($file['size'] > $maxSize) {
+        $error = "Ukuran gambar terlalu besar! Maksimal 2 MB.";
+        return false;
+    }
+
+    // 3. Validasi ekstensi dengan Whitelist Ketat (Cegah upload .php, .phtml, .exe)
+    $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+
+    if (!in_array($extension, $allowedExtensions, true)) {
+        $error = "Format berkas tidak diizinkan! Hanya diperbolehkan JPG, PNG, atau WEBP.";
+        return false;
+    }
+
+    // 4. Verifikasi MIME Type Asli dengan Fileinfo (Cegah pemalsuan MIME-type header)
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $realMime = finfo_file($finfo, $file['tmp_name']);
+    finfo_close($finfo);
+
+    $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!in_array($realMime, $allowedMimes, true)) {
+        $error = "Berkas terdeteksi tidak valid atau berbahaya (MIME: " . htmlspecialchars($realMime) . ").";
+        return false;
+    }
+
+    // 5. Verifikasi Header Gambar dengan getimagesize (Cegah Polyglot WebShell)
+    $imageInfo = @getimagesize($file['tmp_name']);
+    if ($imageInfo === false) {
+        $error = "Berkas gambar rusak atau bukan berkas gambar sah.";
+        return false;
+    }
+
+    // 6. Buat Nama Acak Menggunakan random_bytes (Cegah Path Traversal & Eksekusi Langsung)
+    $uploadDir = dirname(__DIR__) . '/uploads/';
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
+
+    $randomName = 'prod_' . bin2hex(random_bytes(10)) . '.' . $extension;
+    $destination = $uploadDir . $randomName;
+
+    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+        $error = "Gagal memindahkan berkas ke folder penyimpanan.";
+        return false;
+    }
+
+    // Simpan path relatif ke database
+    return 'uploads/' . $randomName;
+}
