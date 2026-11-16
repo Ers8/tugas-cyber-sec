@@ -1,4 +1,4 @@
-# 🛡️ Secure E-Commerce Web Application (Tugas Project Cyber Security)
+# Secure E-Commerce Web Application (Tugas Project Cyber Security)
 
 Aplikasi berbasis web e-commerce siap pakai dengan penerapan standar **Secure Coding** dan mitigasi kerentanan keamanan siber tingkat aplikasi (*Application-Level Security*).
 
@@ -6,12 +6,12 @@ Dibuat untuk memenuhi Tugas Project Mata Kuliah **Cyber Security** (Pra-UTS).
 
 ---
 
-## 📌 1. Deskripsi Aplikasi
+## 1. Deskripsi Aplikasi
 **Secure E-Commerce** adalah platform toko online sederhana yang menyediakan transaksi produk perangkat keras & perlengkapan keamanan TI. Aplikasi ini dirancang dari awal dengan prinsip *Security by Design*, memitigasi kerentanan umum seperti SQL Injection, Cross-Site Scripting (XSS), Insecure Direct Object Reference (IDOR), Brute Force Attacks, serta Session Hijacking.
 
 ---
 
-## ✨ 2. Fitur Utama
+## 2. Fitur Utama
 
 ### A. Autentikasi & Kontrol Akses Berbasis Peran (RBAC)
 - **Role Customer**: Registrasi akun baru, login aman, melihat katalog, menambah keranjang belanja, checkout transaksi, dan riwayat pesanan milik sendiri.
@@ -29,7 +29,7 @@ Dibuat untuk memenuhi Tugas Project Mata Kuliah **Cyber Security** (Pra-UTS).
 
 ---
 
-## 🛡️ 3. Penerapan Keamanan (Secure Coding)
+## 3. Penerapan Keamanan (Secure Coding)
 
 | No | Fitur Keamanan | Implementasi & Mitigasi |
 |:--:|:---|:---|
@@ -45,7 +45,7 @@ Dibuat untuk memenuhi Tugas Project Mata Kuliah **Cyber Security** (Pra-UTS).
 
 ---
 
-## 💻 4. Teknologi yang Digunakan
+## 4. Teknologi yang Digunakan
 - **Bahasa Pemrograman**: PHP 8.2+
 - **Basis Data**: MySQL / MariaDB (Driver `PDO_MySQL`)
 - **Frontend / UI**: HTML5, Tailwind CSS (via CDN)
@@ -54,7 +54,7 @@ Dibuat untuk memenuhi Tugas Project Mata Kuliah **Cyber Security** (Pra-UTS).
 
 ---
 
-## ⚙️ 5. Cara Instalasi & Menjalankan di Komputer Lokal
+## 5. Cara Instalasi & Menjalankan di Komputer Lokal
 
 ### Prasyarat:
 - Telah menginstal XAMPP (PHP 8.2+ dan MySQL)
@@ -91,7 +91,7 @@ Dibuat untuk memenuhi Tugas Project Mata Kuliah **Cyber Security** (Pra-UTS).
 
 ---
 
-## 🔑 6. Akun Pengujian (Testing Accounts)
+## 6. Akun Pengujian (Testing Accounts)
 
 | Peran (Role) | Alamat Email | Kata Sandi | Tujuan Pengujian |
 |:---|:---|:---|:---|
@@ -101,7 +101,7 @@ Dibuat untuk memenuhi Tugas Project Mata Kuliah **Cyber Security** (Pra-UTS).
 
 ---
 
-## 🤖 7. Ringkasan Penggunaan AI Agent (Poin 3e)
+## 7. Ringkasan Penggunaan AI Agent (Poin 3e)
 Sesuai dengan ketentuan Poin 3e tugas, berikut rincian penggunaan AI Agent:
 - **Alat AI yang Digunakan**: Google Antigravity Agentic Assistant.
 - **Bagian Pekerjaan yang Dibantu**:
@@ -115,19 +115,19 @@ Sesuai dengan ketentuan Poin 3e tugas, berikut rincian penggunaan AI Agent:
 
 ---
 
-## 🧪 8. Hasil Self-Testing Keamanan (Poin 3f)
+## 8. Hasil Self-Testing Keamanan (Poin 3f)
 Pengujian mandiri dilakukan menggunakan skrip uji `php test_security.php` dan simulasi manual:
 
 | No | Skenario Pengujian | Metode / Cara Uji | Hasil (Sebelum vs Sesudah) | Status |
 |:--:|:---|:---|:---|:--:|
-| 1 | **SQL Injection (SQLi)** | Menginputkan payload `' OR '1'='1' -- ` pada form pencarian dan login | **Sebelum**: Resiko bypass query jika menggunakan raw string.<br>**Sesudah**: Prepared Statements menganggap payload sebagai string literal murni. Tidak ada data bocor. | **LOLOS** ✅ |
-| 2 | **Cross-Site Scripting (XSS)** | Menginputkan payload `<script>alert('XSS')</script>` pada kolom deskripsi produk | **Sebelum**: Skrip berisiko tereksekusi di browser user.<br>**Sesudah**: Karakter khusus di-escape menjadi `&lt;script&gt;` via helper `e()`. | **LOLOS** ✅ |
-| 3 | **IDOR (Akses Antar Pengguna)** | Login sebagai Customer 2, lalu mengubah parameter URL menjadi `/order_detail.php?id=1` (milik Customer 1) | **Sebelum**: Faktur pengguna lain terbuka.<br>**Sesudah**: Sistem memvalidasi `user_id`, akses ditolak dengan kode respons **HTTP 403 Forbidden**. | **LOLOS** ✅ |
-| 4 | **Brute-Force & Rate Limiting** | Melakukan 6 kali percobaan login salah secara berturut-turut | **Sebelum**: Penyerang bisa mencoba kata sandi tanpa batas.<br>**Sesudah**: Pada percobaan ke-6, login diblokir sementara dengan pesan pembatasan selama 5 menit. | **LOLOS** ✅ |
-| 5 | **Keamanan Hashing Password** | Memeriksa tabel `users` di database | **Sebelum**: Password plaintext rentan dicuri.<br>**Sesudah**: Tersimpan dalam hash Bcrypt `$2y$10$...`. Menggunakan `password_verify` saat login. | **LOLOS** ✅ |
+| 1 | **SQL Injection (SQLi)** | Menginputkan payload `' OR '1'='1' -- ` pada form pencarian dan login | **Sebelum**: Resiko bypass query jika menggunakan raw string.<br>**Sesudah**: Prepared Statements menganggap payload sebagai string literal murni. Tidak ada data bocor. | **LOLOS (PASS)** |
+| 2 | **Cross-Site Scripting (XSS)** | Menginputkan payload `<script>alert('XSS')</script>` pada kolom deskripsi produk | **Sebelum**: Skrip berisiko tereksekusi di browser user.<br>**Sesudah**: Karakter khusus di-escape menjadi `&lt;script&gt;` via helper `e()`. | **LOLOS (PASS)** |
+| 3 | **IDOR (Akses Antar Pengguna)** | Login sebagai Customer 2, lalu mengubah parameter URL menjadi `/order_detail.php?id=1` (milik Customer 1) | **Sebelum**: Faktur pengguna lain terbuka.<br>**Sesudah**: Sistem memvalidasi `user_id`, akses ditolak dengan kode respons **HTTP 403 Forbidden**. | **LOLOS (PASS)** |
+| 4 | **Brute-Force & Rate Limiting** | Melakukan 6 kali percobaan login salah secara berturut-turut | **Sebelum**: Penyerang bisa mencoba kata sandi tanpa batas.<br>**Sesudah**: Pada percobaan ke-6, login diblokir sementara dengan pesan pembatasan selama 5 menit. | **LOLOS (PASS)** |
+| 5 | **Keamanan Hashing Password** | Memeriksa tabel `users` di database | **Sebelum**: Password plaintext rentan dicuri.<br>**Sesudah**: Tersimpan dalam hash Bcrypt `$2y$10$...`. Menggunakan `password_verify` saat login. | **LOLOS (PASS)** |
 
 ---
 
-## 🌐 9. URL Repository & Aplikasi Online
+## 9. URL Repository & Aplikasi Online
 - **URL Repository GitHub**: [https://github.com/Ers8/tugas-cyber-sec](https://github.com/Ers8/tugas-cyber-sec)
 - **URL Live (HTTPS)**: *(Isi dengan URL hosting Anda setelah dideploy, misalnya: `https://...`)*
